@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Auth API Frontend</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; }
+    input, button { padding: 10px; margin: 5px 0; width: 100%; }
+    .section { border: 1px solid #ccc; padding: 20px; margin-bottom: 20px; }
+    #profile, #admin { white-space: pre-wrap; background: #f9f9f9; padding: 10px; }
+  </style>
+</head>
+<body>
+
+  <h1>Auth API Frontend</h1>
+
+  <!-- Signup -->
+  <div class="section">
+    <h2>Signup</h2>
+    <input type="text" id="signup-name" placeholder="Name" />
+    <input type="email" id="signup-email" placeholder="Email" />
+    <input type="password" id="signup-password" placeholder="Password" />
+    <button onclick="signup()">Signup</button>
+    <p id="signup-msg"></p>
+  </div>
+
+  <!-- Login -->
+  <div class="section">
+    <h2>Login</h2>
+    <input type="email" id="login-email" placeholder="Email" />
+    <input type="password" id="login-password" placeholder="Password" />
+    <button onclick="login()">Login</button>
+    <p id="login-msg"></p>
+  </div>
+
+  <!-- Logout -->
+  <div class="section">
+    <h2>Logout</h2>
+    <button onclick="logout()">Logout</button>
+    <p id="logout-msg"></p>
+  </div>
+
+  <!-- Profile -->
+  <div class="section">
+    <h2>Profile</h2>
+    <button onclick="getProfile()">Get Profile</button>
+    <div id="profile"></div>
+  </div>
+
+  <!-- Admin -->
+  <div class="section">
+    <h2>Admin</h2>
+    <button onclick="getAdmin()">Admin Route</button>
+    <div id="admin"></div>
+  </div>
+
+<script>
+  // Change this to your deployed Render backend URL
+  const API_URL = "https://auth-api-day18-new.onrender.com";
+
+  function signup() {
+    const name = document.getElementById("signup-name").value;
+    const email = document.getElementById("signup-email").value;
+    const password = document.getElementById("signup-password").value;
+
+    fetch(`${API_URL}/signup`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("signup-msg").textContent = data.msg || JSON.stringify(data);
+    });
+  }
+
+  function login() {
+    const email = document.getElementById("login-email").value;
+    const password = document.getElementById("login-password").value;
+
+    fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.token) {
+        localStorage.setItem("token", data.token);
+        document.getElementById("login-msg").textContent = "Login successful!";
+      } else {
+        document.getElementById("login-msg").textContent = data.msg || "Login failed";
+      }
+    });
+  }
+
+  function logout() {
+    const token = localStorage.getItem("token");
+    fetch(`${API_URL}/logout`, {
+      method: "POST",
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      localStorage.removeItem("token");
+      document.getElementById("logout-msg").textContent = data.msg || "Logged out";
+    });
+  }
+
+  function getProfile() {
+    const token = localStorage.getItem("token");
+    fetch(`${API_URL}/profile`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("profile").textContent = JSON.stringify(data, null, 2);
+    });
+  }
+
+  function getAdmin() {
+    const token = localStorage.getItem("token");
+    fetch(`${API_URL}/admin`, {
+      headers: { "Authorization": `Bearer ${token}` }
+    })
+    .then(res => res.json())
+    .then(data => {
+      document.getElementById("admin").textContent = JSON.stringify(data, null, 2);
+    });
+  }
+</script>
+
+</body>
+</html>
